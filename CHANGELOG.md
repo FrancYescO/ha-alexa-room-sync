@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.9.4
+
+- Translate Home Assistant actions and notifications into English and Italian.
+  Notifications use the instance language and fall back to English. Technical
+  diagnostics use English.
+- Use consistent preview and synchronization button names for one area and all
+  areas.
+- Verify that the optional Alexa group prefix can be left blank or cleared.
+
 ## 0.9.3
 
 - Make the group name prefix, excluded areas and synchronization switches optional
