@@ -52,5 +52,5 @@ def alexa_devices_accounts(hass: HomeAssistant) -> dict[str, str]:
 
 def get_alexa_devices_api(hass: HomeAssistant, entry_id: str):
     if entry_id not in alexa_devices_accounts(hass):
-        raise RuntimeError("Alexa Devices non è caricato o richiede autenticazione")
+        raise RuntimeError("Alexa Devices is unavailable or needs authentication")
     return hass.config_entries.async_get_entry(entry_id).runtime_data.api

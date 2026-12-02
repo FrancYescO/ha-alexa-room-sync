@@ -46,7 +46,8 @@
 - Limits smart-home synchronization to configured endpoint models; Echo/Amazon
   devices and explicit manual mappings remain eligible.
 - Provides a read-only preview before applying changes.
-- Exposes Verify, Synchronize, stale-endpoint preview, and guarded cleanup buttons.
+- Exposes preview and synchronization buttons for one area or all areas, plus
+  guarded stale-endpoint cleanup.
 - Publishes persistent notifications with verification differences and sync results.
 - Reuses live authentication from Alexa Devices or Alexa Media Player.
 - Supports a captured HAR cookie as an independent fallback.
@@ -184,6 +185,9 @@ invalidates the session.
 
 ## Usage
 
+The interface supports English and Italian. Notifications follow the Home
+Assistant instance language and fall back to English.
+
 Synchronization starts in **preview-only mode**, including after upgrading an
 existing installation. In **Configure**, turn off **Preview only** and enable
 **I understand synchronization can create, rename and delete managed Alexa groups**
@@ -195,10 +199,10 @@ The integration creates six button entities on its device:
 - **One area: preview** and **One area: synchronize** use the persistent
   **Area to synchronize** selector. The selector follows area renames.
 
-- **Verify synchronization** performs a read-only comparison and creates a
+- **All areas: preview** performs a read-only comparison and creates a
   persistent Home Assistant notification listing all differences and blocked
   mappings.
-- **Synchronize now** creates missing rooms, updates memberships, and creates a
+- **All areas: synchronize** creates missing rooms, updates memberships, and creates a
   notification summarizing the applied changes.
 - **Verify stale endpoints** lists deletable Home Assistant skill endpoints and
   arms that exact selection for 10 minutes.

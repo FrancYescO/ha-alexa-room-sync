@@ -33,10 +33,10 @@
   "entity": {
     "button": {
       "verify": {
-        "name": "Verify synchronization"
+        "name": "All areas: preview"
       },
       "sync": {
-        "name": "Synchronize now"
+        "name": "All areas: synchronize"
       },
       "cleanup": {
         "name": "Verify stale endpoints"
@@ -85,6 +85,169 @@
     },
     "error": {
       "cloud_required": "Enable HA Cloud matching first"
+    }
+  },
+  "common": {
+    "notification_in_sync": "The configuration is already synchronized.",
+    "notification_no_applicable_changes": "No changes can be applied. Review the blocked or pending items.",
+    "notification_group_management": "Group management",
+    "notification_missing_cloud_devices": "HA Cloud devices missing from Alexa",
+    "notification_groups_to_create": "Rooms to create",
+    "notification_additions": "Entities to add",
+    "notification_pending_additions": "Entities to add after room creation",
+    "notification_removals": "Entities to remove",
+    "notification_room_name_mismatches": "Alexa rooms with names that differ from Home Assistant",
+    "notification_device_room_issues": "Alexa devices in mismatched rooms",
+    "notification_device_room_inventory": "Alexa device room inventory",
+    "notification_ambiguous_mappings": "Ambiguous mappings (left unchanged)",
+    "notification_unmatched_endpoints": "Alexa endpoints without a Home Assistant match",
+    "notification_no_stale_endpoints": "No stale Home Assistant endpoints were found on Alexa.",
+    "notification_unknown_room": "unknown room",
+    "notification_group_created": "Group created",
+    "notification_group_renamed": "Group renamed",
+    "notification_group_deleted": "Group deleted",
+    "notification_group_released": "Group released",
+    "notification_unnamed_endpoint": "Unnamed endpoint",
+    "notification_alexa_origin": "Source: Alexa",
+    "notification_source_not_exposed": "Source entity ID: unavailable from Alexa",
+    "notification_source_entity_unavailable": "Reason: HA entity ID is missing, disabled, or unassigned to an area",
+    "notification_no_exact_match": "Reason: no exact name match among HA entities assigned to an area",
+    "notification_unnamed_group": "Unnamed group",
+    "notification_no_rooms": "no rooms",
+    "notification_no_ha_match": "no HA match",
+    "notification_group_deletion": "Delete",
+    "notification_group_release": "Release and keep manually added members",
+    "notification_group_blocked": "Blocked",
+    "notification_group_rename": "Rename",
+    "notification_group_update": "Update",
+    "notification_reason_removal_grace_period": "waiting at least 15 minutes and for another sync",
+    "notification_reason_bulk_removal_guard": "bulk removal guard",
+    "notification_reason_ambiguous_mapping": "ambiguous mappings",
+    "notification_reason_managed_group_missing": "managed group missing from inventory",
+    "notification_reason_duplicate_target_name": "duplicate target name",
+    "notification_reason_duplicate_or_claimed_group": "duplicate or already managed group",
+    "notification_reason_rename_name_collision": "target name already in use",
+    "notification_changes_found": "Changes to apply: **{count}**.",
+    "notification_sync_completed": "Synchronization complete. Applied changes: **{count}**.",
+    "notification_created_rooms": "Rooms created",
+    "notification_completed_operations": "Completed operations",
+    "notification_stale_endpoints_found": "Stale endpoints found: **{count}**. Review the list. **Delete stale endpoints** is available for this preview for 10 minutes.",
+    "notification_cleanup_completed": "Cleanup complete. Stale endpoints deleted: **{count}**.",
+    "notification_unknown": "unknown",
+    "notification_unknown_source": "unknown",
+    "notification_unknown_reason": "unknown reason",
+    "notification_stale_endpoint": "**{name}** — HA source: `{source}`",
+    "notification_endpoint_category": "Category: {value}",
+    "notification_endpoint_model": "Model: {value}",
+    "notification_endpoint_manufacturer": "Manufacturer: {value}",
+    "notification_endpoint_provider": "Provider: {value}",
+    "notification_unmatched_source_entity": "Source entity ID: `{value}` (missing from active HA entities assigned to an area)",
+    "notification_alexa_source": "Alexa serial/source: `{value}`",
+    "notification_alexa_endpoint_id": "Alexa endpoint ID: `{value}`",
+    "notification_room_suggestion": "**{name}** → possible HA area **{area}**. Members: {members}",
+    "notification_room_without_match": "**{name}** — no reliable match. Members: {members}",
+    "notification_alexa_device": "Alexa device",
+    "notification_unknown_area": "unknown area",
+    "notification_room_issue": "**{name}**: {current} → {expected}",
+    "notification_room_inventory": "**{name}** — Alexa: {rooms} · HA: {expected} · Status: {status}",
+    "notification_title_preview": "Preview",
+    "notification_title_preview_only": "Preview (writes disabled)",
+    "notification_title_sync": "Synchronization",
+    "notification_title_stale": "Stale endpoints",
+    "notification_title_cleanup": "Cleanup complete",
+    "notification_title_blocked": "Action blocked",
+    "notification_title_error": "Error",
+    "notification_select_area": "Select an area first.",
+    "notification_action_blocked": "Action blocked: {error}",
+    "notification_action_failed": "Action failed: {error}",
+    "notification_reason_invalid_manual_mapping": "invalid manual mapping",
+    "notification_reason_conflicting_manual_mappings": "conflicting manual mappings",
+    "notification_reason_duplicate_source_entity": "duplicate source entity",
+    "notification_reason_duplicate_name_or_multiple_areas": "duplicate name or multiple areas",
+    "notification_reason_duplicate_alexa_groups": "duplicate Alexa groups",
+    "notification_status_aligned": "aligned",
+    "notification_status_no_unique_ha_match": "no unique HA match",
+    "notification_status_wrong_or_multiple_room": "wrong room or multiple rooms"
+  },
+  "services": {
+    "capabilities": {
+      "name": "Check Alexa capabilities",
+      "description": "Check which group operations the Alexa API supports."
+    },
+    "preview": {
+      "name": "Preview synchronization",
+      "description": "Calculate proposed changes without modifying any Alexa groups.",
+      "fields": {
+        "area_id": {
+          "name": "Area (optional)"
+        }
+      }
+    },
+    "apply": {
+      "name": "Apply synchronization",
+      "description": "Refresh the current state and apply unambiguous changes when writes are enabled in the integration options.",
+      "fields": {
+        "area_id": {
+          "name": "Area (optional)"
+        }
+      }
+    },
+    "cleanup_preview": {
+      "name": "Preview stale Alexa endpoints",
+      "description": "List endpoints created by the Home Assistant skill whose Home Assistant entity has been removed. This action only reads Alexa data."
+    },
+    "delete_stale_endpoints": {
+      "name": "Delete stale Alexa endpoints",
+      "description": "Delete selected Alexa endpoints after verifying again that their Home Assistant entities were removed.",
+      "fields": {
+        "endpoint_ids": {
+          "name": "Endpoint IDs",
+          "description": "Endpoint IDs returned by the stale endpoint preview."
+        },
+        "confirm": {
+          "name": "Confirm",
+          "description": "Turn on to authorize permanent deletion in Alexa."
+        }
+      }
+    },
+    "sync_area": {
+      "name": "Synchronize one area",
+      "description": "Synchronize the selected area group using the integration's preview and write settings.",
+      "fields": {
+        "area_id": {
+          "name": "Area"
+        }
+      }
+    },
+    "remove_managed_groups": {
+      "name": "Retire managed groups",
+      "description": "Retire tracked groups and keep manually added members. Requires writes to be enabled and two runs at least 15 minutes apart. The bulk removal limit applies.",
+      "fields": {
+        "confirm": {
+          "name": "Confirm"
+        }
+      }
+    },
+    "forget_missing_groups": {
+      "name": "Reset tracking for missing groups",
+      "description": "After refreshing Alexa, forget selected records whose group ID and name are both missing. Changes apply only to local records. The next sync can recreate the groups.",
+      "fields": {
+        "group_keys": {
+          "name": "Record keys",
+          "description": "Copy the key values from blocked group actions in the synchronization preview."
+        },
+        "confirm": {
+          "name": "Confirm"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "confirm_cleanup": {
+      "message": "Enable confirmation to permanently delete the selected Alexa endpoints."
+    },
+    "confirm_action": {
+      "message": "Enable confirmation to continue."
     }
   }
 }

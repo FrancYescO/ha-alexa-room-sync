@@ -9,6 +9,7 @@ from homeassistant.components.persistent_notification import async_create
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.translation import async_get_translations
 
 from . import AlexaRoomSyncConfigEntry
 from .api import AlexaApiError
@@ -87,50 +88,56 @@ class AlexaRoomSyncButton(ButtonEntity):
 
     async def async_press(self) -> None:
         """Run the selected action and publish its result."""
+        resources = await async_get_translations(
+            self.hass, self.hass.config.language, "common", {DOMAIN}
+        )
+
+        def tr(message_key: str, *, fallback: str | None = None, **values) -> str:
+            key = f"component.{DOMAIN}.common.notification_{message_key}"
+            if fallback is not None and key not in resources:
+                return fallback
+            return resources[key].format(**values)
+
         try:
             key = self.entity_description.key
             area_id = None
             if key in ("verify_area", "sync_area"):
                 area_id = self._entry.runtime_data.selected_area
                 if not area_id:
-                    raise ValueError("Seleziona prima un'area")
+                    raise ValueError(tr("select_area"))
             if key in ("verify", "verify_area"):
                 result = (
                     await self._entry.runtime_data.async_plan(self.hass, area_id)
                 ).as_dict()
-                message = format_preview_notification(result)
-                title = "Alexa Room Sync · Verifica"
+                message = format_preview_notification(result, tr)
+                title = tr("title_preview")
             elif key in ("sync", "sync_area"):
                 result = await self._entry.runtime_data.async_apply(self.hass, area_id)
                 self.hass.bus.async_fire(EVENT_SYNC_FINISHED, result)
-                message = (
-                    format_preview_notification(result)
-                    if result.get("mode") == "preview"
-                    else format_sync_notification(result)
-                )
-                title = "Alexa Room Sync · " + (
-                    "Anteprima (scritture disabilitate)"
-                    if result.get("mode") == "preview"
-                    else "Sincronizzazione"
-                )
+                if result.get("mode") == "preview":
+                    message = format_preview_notification(result, tr)
+                    title = tr("title_preview_only")
+                else:
+                    message = format_sync_notification(result, tr)
+                    title = tr("title_sync")
             elif self.entity_description.key == "cleanup":
                 stale = await self._entry.runtime_data.async_prepare_stale_cleanup(
                     self.hass
                 )
-                message = format_cleanup_preview_notification(stale)
-                title = "Alexa Room Sync · Endpoint obsoleti"
+                message = format_cleanup_preview_notification(stale, tr)
+                title = tr("title_stale")
             else:
                 result = await self._entry.runtime_data.async_delete_prepared_stale_endpoints(
                     self.hass
                 )
-                message = format_cleanup_delete_notification(result)
-                title = "Alexa Room Sync · Pulizia completata"
+                message = format_cleanup_delete_notification(result, tr)
+                title = tr("title_cleanup")
         except ValueError as err:
             _LOGGER.warning("Alexa Room Sync button action blocked: %s", err)
             async_create(
                 self.hass,
-                f"Operazione bloccata: {err}",
-                title="Alexa Room Sync · Protezione pulizia",
+                tr("action_blocked", error=err),
+                title=f"Alexa Room Sync · {tr('title_blocked')}",
                 notification_id=f"{DOMAIN}_{self.entity_description.key}",
             )
             return
@@ -138,8 +145,8 @@ class AlexaRoomSyncButton(ButtonEntity):
             _LOGGER.error("Alexa Room Sync button action failed: %s", err)
             async_create(
                 self.hass,
-                f"Operazione non riuscita: {err}",
-                title="Alexa Room Sync · Errore",
+                tr("action_failed", error=err),
+                title=f"Alexa Room Sync · {tr('title_error')}",
                 notification_id=f"{DOMAIN}_{self.entity_description.key}",
             )
             raise HomeAssistantError(str(err)) from err
@@ -147,6 +154,6 @@ class AlexaRoomSyncButton(ButtonEntity):
         async_create(
             self.hass,
             message,
-            title=title,
+            title=f"Alexa Room Sync · {title}",
             notification_id=f"{DOMAIN}_{self.entity_description.key}",
         )

@@ -27,7 +27,7 @@ def exposed_entities(hass) -> set[str]:
         }
     except Exception as err:
         raise AlexaApiError(
-            "Impossibile leggere le entità esposte ad Alexa: sincronizzazione bloccata"
+            "Synchronization blocked because the entities exposed to Alexa could not be read"
         ) from err
 
 
@@ -43,7 +43,7 @@ def build_rooms(hass, candidates, mapped, options, exposed, scope):
     area_reg = ar.async_get(hass)
     areas = {area.id: area for area in area_reg.async_list_areas()}
     if scope and scope not in areas:
-        raise ValueError("Area Home Assistant inesistente")
+        raise ValueError("Home Assistant area not found")
     by_name = defaultdict(set)
     for candidate in candidates:
         by_name[candidate.area_name].add(candidate.area_id)
@@ -54,7 +54,7 @@ def build_rooms(hass, candidates, mapped, options, exposed, scope):
     duplicate_names = [name for name in matched_names if len(by_name[name]) != 1]
     if duplicate_names:
         raise AlexaApiError(
-            "Nomi area non univoci: " + ", ".join(sorted(duplicate_names))
+            "Duplicate Home Assistant area names: " + ", ".join(sorted(duplicate_names))
         )
     entity_ids_by_name = defaultdict(set)
     for candidate in candidates:

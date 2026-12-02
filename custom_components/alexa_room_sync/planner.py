@@ -127,7 +127,7 @@ def build_room_audit(
                 "endpoint_name": (
                     endpoints_by_id[endpoint_id].name
                     if endpoint_id in endpoints_by_id
-                    else "Endpoint non disponibile"
+                    else "Unavailable endpoint"
                 ),
                 "category": (
                     endpoints_by_id[endpoint_id].category or ""

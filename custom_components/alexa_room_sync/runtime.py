@@ -67,10 +67,10 @@ class AlexaRoomSyncRuntime:
         )
         if not endpoints:
             raise AlexaApiError(
-                "Alexa non ha restituito dispositivi: sincronizzazione bloccata"
+                "Synchronization blocked because Alexa returned no devices"
             )
         if self.records and not groups:
-            raise AlexaApiError("Alexa non ha restituito gruppi già gestiti")
+            raise AlexaApiError("Alexa did not return any of the previously managed groups")
         # A create can succeed even if the following read times out. Never create twice.
         for record in self.records.values():
             if record.get("pending_create"):
@@ -412,12 +412,12 @@ class AlexaRoomSyncRuntime:
                         group = found[0]
                         break
                     if len(found) > 1:
-                        raise AlexaApiError("Nuovo gruppo Alexa ambiguo")
+                        raise AlexaApiError("More than one Alexa group matches the newly created group")
                     if attempt < 4:
                         await asyncio.sleep(1)
                 if group is None:
                     raise AlexaApiError(
-                        "Il nuovo gruppo Alexa non è ancora visibile; riprovare l'anteprima"
+                        "The new Alexa group is still unavailable. Run the preview again."
                     )
                 by_id[group.group_id] = group
                 self.records[key].update(group_id=group.group_id, pending_create=False)
@@ -456,7 +456,7 @@ class AlexaRoomSyncRuntime:
                     self.records[key].get("members", [])
                 ):
                     raise AlexaApiError(
-                        "Il gruppo è cambiato dopo la verifica; cancellazione bloccata"
+                        "Deletion blocked because the group changed after it was checked"
                     )
                 await self.api.async_delete_group(current, endpoints)
                 self._completed(result, "DELETE", action["name"])
@@ -523,7 +523,7 @@ class AlexaRoomSyncRuntime:
                     or normalize_name(record["name"]) in names
                 ):
                     raise ValueError(
-                        "Gruppo ancora presente o record non valido: " + key
+                        "The group is still present or the record is invalid: " + key
                     )
             for key in selected:
                 self.records.pop(key)
@@ -558,13 +558,13 @@ class AlexaRoomSyncRuntime:
         async with self.lock:
             if not self.cleanup_prepared_at:
                 raise ValueError(
-                    "Esegui prima Verifica endpoint obsoleti per preparare la pulizia"
+                    "Run the stale endpoint preview before starting cleanup"
                 )
             if time.monotonic() - self.cleanup_prepared_at > max_age_seconds:
                 self.cleanup_candidate_ids = ()
                 self.cleanup_prepared_at = None
                 raise ValueError(
-                    "La verifica degli endpoint obsoleti è scaduta; eseguila di nuovo"
+                    "The stale endpoint preview has expired. Run the preview again."
                 )
 
             requested = list(self.cleanup_candidate_ids)
@@ -583,7 +583,7 @@ class AlexaRoomSyncRuntime:
             rejected = [item for item in requested if item not in stale_by_id]
             if rejected:
                 raise ValueError(
-                    "Endpoint non eliminabili o non più obsoleti: "
+                    "Endpoints are no longer stale or cannot be deleted: "
                     + ", ".join(rejected)
                 )
 
@@ -608,7 +608,7 @@ class AlexaRoomSyncRuntime:
             rejected = [item for item in requested if item not in stale_by_id]
             if rejected:
                 raise ValueError(
-                    "Endpoint non eliminabili o non più obsoleti: "
+                    "Endpoints are no longer stale or cannot be deleted: "
                     + ", ".join(rejected)
                 )
             deleted: list[dict[str, Any]] = []
@@ -664,7 +664,7 @@ def parse_string_mapping(raw: str) -> dict[str, str]:
     if not isinstance(value, dict) or not all(
         isinstance(key, str) and isinstance(item, str) for key, item in value.items()
     ):
-        raise ValueError("È richiesto un oggetto JSON stringa:stringa")
+        raise ValueError("Expected a JSON object with string keys and values")
     return value
 
 
@@ -676,7 +676,7 @@ def parse_string_list(raw: str) -> frozenset[str]:
         or not value
         or not all(isinstance(item, str) and item.strip() for item in value)
     ):
-        raise ValueError("È richiesto un array JSON non vuoto di stringhe")
+        raise ValueError("Expected a non-empty JSON array of strings")
     return frozenset(item.strip() for item in value)
 
 

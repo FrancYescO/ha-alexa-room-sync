@@ -33,10 +33,10 @@
   "entity": {
     "button": {
       "verify": {
-        "name": "Verifica sincronizzazione"
+        "name": "Tutte le aree: anteprima"
       },
       "sync": {
-        "name": "Sincronizza ora"
+        "name": "Tutte le aree: sincronizza"
       },
       "cleanup": {
         "name": "Verifica endpoint obsoleti"
@@ -45,7 +45,7 @@
         "name": "Elimina endpoint obsoleti"
       },
       "verify_area": {
-        "name": "Un’area: verifica"
+        "name": "Un’area: anteprima"
       },
       "sync_area": {
         "name": "Un’area: sincronizza"
@@ -85,6 +85,169 @@
     },
     "error": {
       "cloud_required": "Abilita prima il supporto HA Cloud"
+    }
+  },
+  "common": {
+    "notification_in_sync": "La configurazione è già sincronizzata.",
+    "notification_no_applicable_changes": "Nessuna modifica applicabile: controlla gli elementi bloccati o in attesa.",
+    "notification_group_management": "Gestione gruppi",
+    "notification_missing_cloud_devices": "Dispositivi HA Cloud non ancora presenti su Alexa",
+    "notification_groups_to_create": "Stanze da creare",
+    "notification_additions": "Entità da aggiungere",
+    "notification_pending_additions": "Aggiunte dopo la creazione stanza",
+    "notification_removals": "Entità da rimuovere",
+    "notification_room_name_mismatches": "Stanze Alexa con nome diverso da Home Assistant",
+    "notification_device_room_issues": "Dispositivi Alexa in stanze con nome non allineato",
+    "notification_device_room_inventory": "Inventario stanze dispositivi Alexa",
+    "notification_ambiguous_mappings": "Mapping ambigui (non modificati)",
+    "notification_unmatched_endpoints": "Endpoint presenti su Alexa ma non associati a Home Assistant",
+    "notification_no_stale_endpoints": "Non sono stati trovati endpoint Home Assistant obsoleti su Alexa.",
+    "notification_unknown_room": "stanza sconosciuta",
+    "notification_group_created": "Gruppo creato",
+    "notification_group_renamed": "Gruppo rinominato",
+    "notification_group_deleted": "Gruppo eliminato",
+    "notification_group_released": "Gruppo rilasciato",
+    "notification_unnamed_endpoint": "Endpoint senza nome",
+    "notification_alexa_origin": "origine: Alexa",
+    "notification_source_not_exposed": "entity_id sorgente: non esposto da Alexa",
+    "notification_source_entity_unavailable": "motivo: entity_id HA assente, disabilitato o senza stanza",
+    "notification_no_exact_match": "motivo: nessun nome identico tra le entità HA con stanza",
+    "notification_unnamed_group": "Gruppo senza nome",
+    "notification_no_rooms": "nessuna stanza",
+    "notification_no_ha_match": "nessuna corrispondenza HA",
+    "notification_group_deletion": "Eliminazione",
+    "notification_group_release": "Rilascio con conservazione dei membri manuali",
+    "notification_group_blocked": "Operazione bloccata",
+    "notification_group_rename": "Rinomina",
+    "notification_group_update": "Aggiornamento",
+    "notification_reason_removal_grace_period": "attesa di almeno 15 minuti e di una nuova sincronizzazione",
+    "notification_reason_bulk_removal_guard": "blocco delle rimozioni massive",
+    "notification_reason_ambiguous_mapping": "associazioni ambigue",
+    "notification_reason_managed_group_missing": "gruppo gestito non presente nell'inventario",
+    "notification_reason_duplicate_target_name": "nome di destinazione duplicato",
+    "notification_reason_duplicate_or_claimed_group": "gruppo duplicato o già gestito",
+    "notification_reason_rename_name_collision": "nome di destinazione già utilizzato",
+    "notification_changes_found": "Trovate **{count} modifiche** da applicare.",
+    "notification_sync_completed": "Sincronizzazione completata: **{count} modifiche applicate**.",
+    "notification_created_rooms": "Stanze create",
+    "notification_completed_operations": "Operazioni eseguite",
+    "notification_stale_endpoints_found": "Trovati **{count} endpoint obsoleti**. Controlla l'elenco. Il pulsante **Elimina endpoint obsoleti** rimane abilitato per questa verifica per 10 minuti.",
+    "notification_cleanup_completed": "Pulizia completata: **{count} endpoint obsoleti eliminati**.",
+    "notification_unknown": "sconosciuto",
+    "notification_unknown_source": "sconosciuta",
+    "notification_unknown_reason": "motivo sconosciuto",
+    "notification_stale_endpoint": "**{name}** — sorgente HA: `{source}`",
+    "notification_endpoint_category": "categoria: {value}",
+    "notification_endpoint_model": "modello: {value}",
+    "notification_endpoint_manufacturer": "produttore: {value}",
+    "notification_endpoint_provider": "provider: {value}",
+    "notification_unmatched_source_entity": "entity_id sorgente: `{value}` (non trovato tra le entità HA attive con stanza)",
+    "notification_alexa_source": "seriale/sorgente Alexa: `{value}`",
+    "notification_alexa_endpoint_id": "endpoint_id Alexa: `{value}`",
+    "notification_room_suggestion": "**{name}** → possibile area HA **{area}**. Membri: {members}",
+    "notification_room_without_match": "**{name}** — nessuna corrispondenza sicura. Membri: {members}",
+    "notification_alexa_device": "Dispositivo Alexa",
+    "notification_unknown_area": "area sconosciuta",
+    "notification_room_issue": "**{name}**: {current} → {expected}",
+    "notification_room_inventory": "**{name}** — Alexa: {rooms} · HA: {expected} · Stato: {status}",
+    "notification_title_preview": "Anteprima",
+    "notification_title_preview_only": "Anteprima (scritture disabilitate)",
+    "notification_title_sync": "Sincronizzazione",
+    "notification_title_stale": "Endpoint obsoleti",
+    "notification_title_cleanup": "Pulizia completata",
+    "notification_title_blocked": "Operazione bloccata",
+    "notification_title_error": "Errore",
+    "notification_select_area": "Seleziona prima un'area.",
+    "notification_action_blocked": "Operazione bloccata: {error}",
+    "notification_action_failed": "Operazione non riuscita: {error}",
+    "notification_reason_invalid_manual_mapping": "associazione manuale non valida",
+    "notification_reason_conflicting_manual_mappings": "associazioni manuali in conflitto",
+    "notification_reason_duplicate_source_entity": "entità sorgente duplicata",
+    "notification_reason_duplicate_name_or_multiple_areas": "nome duplicato o aree multiple",
+    "notification_reason_duplicate_alexa_groups": "gruppi Alexa duplicati",
+    "notification_status_aligned": "allineato",
+    "notification_status_no_unique_ha_match": "nessuna corrispondenza HA univoca",
+    "notification_status_wrong_or_multiple_room": "stanza errata o stanze multiple"
+  },
+  "services": {
+    "capabilities": {
+      "name": "Verifica capacità Alexa",
+      "description": "Interroga in sola lettura le mutation di gruppo esposte dallo schema Alexa."
+    },
+    "preview": {
+      "name": "Anteprima sincronizzazione",
+      "description": "Calcola le modifiche senza modificare alcun gruppo Alexa.",
+      "fields": {
+        "area_id": {
+          "name": "Area (opzionale)"
+        }
+      }
+    },
+    "apply": {
+      "name": "Applica sincronizzazione",
+      "description": "Rilegge lo stato e applica le modifiche non ambigue solo se le scritture sono abilitate nelle opzioni.",
+      "fields": {
+        "area_id": {
+          "name": "Area (opzionale)"
+        }
+      }
+    },
+    "cleanup_preview": {
+      "name": "Anteprima endpoint Alexa obsoleti",
+      "description": "Elenca gli endpoint creati dalla skill Home Assistant la cui entità HA non esiste più. Non modifica Alexa."
+    },
+    "delete_stale_endpoints": {
+      "name": "Elimina endpoint Alexa obsoleti",
+      "description": "Elimina solo endpoint esplicitamente selezionati e nuovamente verificati come residui di entità Home Assistant rimosse.",
+      "fields": {
+        "endpoint_ids": {
+          "name": "Endpoint ID",
+          "description": "Elenco degli endpoint_id restituiti da cleanup_preview."
+        },
+        "confirm": {
+          "name": "Conferma",
+          "description": "Deve essere true per eseguire la cancellazione permanente su Alexa."
+        }
+      }
+    },
+    "sync_area": {
+      "name": "Sincronizza una area",
+      "description": "Sincronizza solo il gruppo dell'area indicata; rispetta anteprima e consenso alle scritture.",
+      "fields": {
+        "area_id": {
+          "name": "Area"
+        }
+      }
+    },
+    "remove_managed_groups": {
+      "name": "Dismetti i gruppi gestiti",
+      "description": "Dismette solo i gruppi tracciati, conservando i membri manuali. Richiede scritture abilitate, due esecuzioni distanti almeno 15 minuti e rispetta il blocco delle rimozioni massive.",
+      "fields": {
+        "confirm": {
+          "name": "Conferma"
+        }
+      }
+    },
+    "forget_missing_groups": {
+      "name": "Ripristina il tracciamento dei gruppi mancanti",
+      "description": "Dimentica solo i record selezionati il cui ID e nome non esistono più su Alexa, dopo una nuova lettura. Non modifica Alexa. Il prossimo sync può ricreare i gruppi necessari.",
+      "fields": {
+        "group_keys": {
+          "name": "Chiavi dei record",
+          "description": "Copia i valori key dalle azioni group_actions bloccate nell'anteprima."
+        },
+        "confirm": {
+          "name": "Conferma"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "confirm_cleanup": {
+      "message": "Attiva la conferma per eliminare definitivamente gli endpoint Alexa selezionati."
+    },
+    "confirm_action": {
+      "message": "Attiva la conferma per continuare."
     }
   }
 }

@@ -216,7 +216,7 @@ class AlexaRoomApi:
                     extended_headers=headers,
                 )
                 if response.status in (401, 403):
-                    raise AlexaAuthError("Alexa Devices richiede autenticazione")
+                    raise AlexaAuthError("Alexa Devices requires authentication")
                 if response.status >= 400:
                     raise AlexaApiError(f"Alexa HTTP {response.status}")
                 if method == "DELETE":
@@ -227,7 +227,7 @@ class AlexaRoomApi:
                     )
                 except (ValueError, TypeError):
                     if method == "GET" or path.startswith("/nexus/"):
-                        raise AlexaApiError("Risposta Alexa non valida")
+                        raise AlexaApiError("Invalid Alexa response")
                     return {}
                 if isinstance(result, dict) and list(result) == [
                     "generatedArrayWrapper"
@@ -237,7 +237,7 @@ class AlexaRoomApi:
             except AlexaApiError:
                 raise
             except Exception as err:
-                raise AlexaApiError("Sessione Alexa Devices non disponibile") from err
+                raise AlexaApiError("The Alexa Devices session is unavailable") from err
 
         return cls(None, host, None, extra_headers, request_provider=request)
 
@@ -246,7 +246,7 @@ class AlexaRoomApi:
             return await self._request_provider(method, path, payload)
         session = self._session_provider() if self._session_provider else self._session
         if session is None or session.closed:
-            raise AlexaAuthError("La sessione Alexa non è disponibile")
+            raise AlexaAuthError("The Alexa session is unavailable")
         cookies = await self._cookies_provider() if self._cookies_provider else None
         headers = dict(self._headers)
         csrf = _csrf_cookie(cookies)
@@ -266,7 +266,7 @@ class AlexaRoomApi:
                 kwargs["json"] = payload
             async with call(url, **kwargs) as response:
                 if response.status in (401, 403):
-                    raise AlexaAuthError("La sessione Amazon/Alexa è scaduta")
+                    raise AlexaAuthError("The Amazon/Alexa session has expired")
                 response.raise_for_status()
                 if method == "DELETE":
                     return {}
@@ -280,7 +280,7 @@ class AlexaRoomApi:
             raise
         except (ClientError, TimeoutError, ValueError) as err:
             raise AlexaApiError(
-                f"Richiesta Alexa fallita: {type(err).__name__}"
+                f"Alexa request failed: {type(err).__name__}"
             ) from err
 
     async def _phoenix_group(self, group: AlexaGroup, endpoints: list[AlexaEndpoint]):
@@ -300,19 +300,19 @@ class AlexaRoomApi:
         ]
         candidates = direct or matches
         if len(candidates) != 1:
-            raise AlexaApiError("Identità Phoenix del gruppo non univoca")
+            raise AlexaApiError("The group has more than one possible Phoenix identity")
         target = candidates[0]
         if not direct:
             ids = {e.endpoint_id: e.appliance_id for e in endpoints if e.appliance_id}
             if not group.member_ids or not group.member_ids <= ids.keys():
-                raise AlexaApiError("Impossibile provare l'identità del gruppo Phoenix")
+                raise AlexaApiError("Could not verify the group identity in Phoenix")
             if {ids[i] for i in group.member_ids} != set(
                 target.get("applianceIds", [])
             ):
-                raise AlexaApiError("I membri Phoenix e GraphQL non coincidono")
+                raise AlexaApiError("Group membership differs between Phoenix and GraphQL")
         group_id = target.get("groupId") or target.get("id") or target.get("entityId")
         if not group_id:
-            raise AlexaApiError("ID gruppo Phoenix mancante")
+            raise AlexaApiError("Missing Phoenix group ID")
         return str(group_id), target
 
     async def async_rename_group(self, group: AlexaGroup, name: str, endpoints):
@@ -331,7 +331,7 @@ class AlexaRoomApi:
             != set(document.get("applianceIds", []))
         ):
             raise AlexaApiError(
-                "I membri Phoenix sono cambiati: cancellazione bloccata"
+                "Deletion blocked because group membership changed in Phoenix"
             )
         await self._request("DELETE", f"/api/phoenix/group/{quote(group_id, safe='')}")
 
@@ -348,7 +348,7 @@ class AlexaRoomApi:
         if isinstance(result, list):
             result = result[0] if result else {}
         if not isinstance(result, Mapping):
-            raise AlexaApiError("Risposta GraphQL non valida")
+            raise AlexaApiError("Invalid GraphQL response")
         if result.get("errors"):
             messages = "; ".join(
                 str(item.get("message", "Errore GraphQL")) for item in result["errors"]
@@ -358,7 +358,7 @@ class AlexaRoomApi:
             raise AlexaApiError(messages)
         data = result.get("data")
         if not isinstance(data, dict):
-            raise AlexaApiError("Risposta GraphQL priva del campo data")
+            raise AlexaApiError("The GraphQL response is missing its data field")
         return data
 
     async def async_list_endpoints(self) -> list[AlexaEndpoint]:
@@ -368,7 +368,7 @@ class AlexaRoomApi:
         if not isinstance(container, dict) or not isinstance(
             container.get("items"), list
         ):
-            raise AlexaApiError("Inventario endpoint Alexa non valido")
+            raise AlexaApiError("Invalid Alexa endpoint inventory")
         raw_items = container["items"]
         endpoints: list[AlexaEndpoint] = []
         for item in raw_items:
@@ -435,7 +435,7 @@ class AlexaRoomApi:
         if not isinstance(container, dict) or not isinstance(
             container.get("deviceGroups"), list
         ):
-            raise AlexaApiError("Inventario gruppi Alexa non valido")
+            raise AlexaApiError("Invalid Alexa group inventory")
         raw_items = container["deviceGroups"]
         groups: list[AlexaGroup] = []
         for item in raw_items:
@@ -463,7 +463,7 @@ class AlexaRoomApi:
     ) -> None:
         """Add or remove one endpoint from one Alexa group."""
         if operation not in (UPDATE_ADD, UPDATE_REMOVE):
-            raise ValueError(f"Operazione non valida: {operation}")
+            raise ValueError(f"Invalid operation: {operation}")
         await self._graphql(
             "UpdateDeviceGroup",
             UPDATE_GROUP_MUTATION,

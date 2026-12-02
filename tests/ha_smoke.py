@@ -19,7 +19,6 @@ from unittest.mock import AsyncMock, Mock, patch
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
 from homeassistant import loader
-import voluptuous as vol
 from homeassistant.config_entries import ConfigEntries, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
@@ -28,9 +27,14 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.translation import async_get_translations
+
+# Import voluptuous after Home Assistant installs its compatibility module.
+# ruff: isort: split
+import voluptuous as vol
 
 from custom_components import alexa_room_sync as integration
-from custom_components.alexa_room_sync import config_flow
+from custom_components.alexa_room_sync import button, config_flow
 from custom_components.alexa_room_sync.config_flow import (
     AlexaRoomSyncConfigFlow,
     AlexaRoomSyncOptionsFlow,
@@ -252,8 +256,61 @@ class SimulatedAlexa:
         self.writes.append(("DELETE", group.group_id))
 
 
+async def check_translations(hass):
+    """Press the preview button with real HA translations and English fallback."""
+    plan = Mock()
+    plan.as_dict.return_value = {"change_count": 0}
+    runtime = SimpleNamespace(async_plan=AsyncMock(return_value=plan))
+    entry = SimpleNamespace(entry_id="translation-test", runtime_data=runtime)
+    description = next(desc for desc in button.BUTTONS if desc.key == "verify")
+    preview = button.AlexaRoomSyncButton(entry, description)
+    preview.hass = hass
+    for language, message, action, buttons in (
+        (
+            "it",
+            "La configurazione è già sincronizzata.",
+            "Anteprima sincronizzazione",
+            (
+                "Tutte le aree: anteprima",
+                "Tutte le aree: sincronizza",
+                "Un’area: anteprima",
+            ),
+        ),
+        (
+            "en",
+            "The configuration is already synchronized.",
+            "Preview synchronization",
+            ("All areas: preview", "All areas: synchronize", "One area: preview"),
+        ),
+        (
+            "fr",
+            "The configuration is already synchronized.",
+            "Preview synchronization",
+            ("All areas: preview", "All areas: synchronize", "One area: preview"),
+        ),
+    ):
+        hass.config.language = language
+        with patch.object(button, "async_create") as notify:
+            await preview.async_press()
+            assert notify.call_args.args == (hass, message)
+            assert notify.call_args.kwargs["notification_id"] == "alexa_room_sync_verify"
+        services = await async_get_translations(
+            hass, language, "services", {"alexa_room_sync"}
+        )
+        assert services["component.alexa_room_sync.services.preview.name"] == action
+        entities = await async_get_translations(
+            hass, language, "entity", {"alexa_room_sync"}
+        )
+        for key, name in zip(("verify", "sync", "verify_area"), buttons, strict=True):
+            assert entities[f"component.alexa_room_sync.entity.button.{key}.name"] == name
+    hass.config.language = "en"
+
+
 async def main():
     with TemporaryDirectory() as directory:
+        (Path(directory) / "custom_components").symlink_to(
+            Path(integration.__file__).resolve().parents[1], target_is_directory=True
+        )
         hass = HomeAssistant(directory)
         loader.async_setup(hass)
         hass.config_entries = ConfigEntries(hass, {})
@@ -263,6 +320,7 @@ async def main():
         for registry in (fr, ar, dr, er):
             await registry.async_load(hass, load_empty=True)
         await check_auth_startup(hass)
+        await check_translations(hass)
         await check_optional_config_fields(hass)
         floors, areas, entities = (
             fr.async_get(hass),
@@ -388,6 +446,10 @@ async def main():
         assert cleared["data"]["excluded_areas"] == []
         assert cleared["data"]["dry_run"] is False
         assert cleared["data"]["allow_writes"] is True
+        blank_prefix = await options.async_step_init(
+            editing["data_schema"]({"group_prefix": ""})
+        )
+        assert blank_prefix["data"]["group_prefix"] == ""
         populated = await options.async_step_init(
             editing["data_schema"](
                 {"group_prefix": "Alexa ", "excluded_areas": [office.id]}
@@ -402,7 +464,7 @@ async def main():
         await hass.async_block_till_done()
         await hass.async_stop()
         print(
-            "Real Home Assistant smoke test passed: provider startup, optional forms, aliases, preview gates, area/floor sync, rename, retirement, manual members, storage, selector and sensor"
+            "Real Home Assistant smoke test passed: provider startup, translations, optional forms, aliases, preview gates, area/floor sync, rename, retirement, manual members, storage, selector and sensor"
         )
 
 

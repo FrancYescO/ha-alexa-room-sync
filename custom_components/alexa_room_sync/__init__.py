@@ -59,8 +59,8 @@ async def async_setup_entry(
     if auth_method in (AUTH_ALEXA_DEVICES, AUTH_ALEXA_MEDIA):
         if not await async_setup_component(hass, auth_method, {}):
             raise ConfigEntryNotReady(
-                f"Impossibile caricare {auth_method}; ripristina l'integrazione "
-                "o seleziona un altro metodo di autenticazione in Riconfigura"
+                f"Could not load {auth_method}. Restore the integration "
+                "or select another authentication method under Reconfigure."
             )
     alexa_media = (
         get_alexa_media_login(hass, entry.data.get(CONF_ALEXA_MEDIA_ENTRY_ID))
@@ -84,7 +84,7 @@ async def async_setup_entry(
     elif auth_method == AUTH_ALEXA_MEDIA:
         if alexa_media is None:
             raise ConfigEntryNotReady(
-                "Alexa Media Player non è caricato o richiede una nuova autenticazione"
+                "Alexa Media Player is unavailable or needs reauthentication"
             )
         api = AlexaRoomApi.from_alexa_media(
             lambda: _current_media_login(hass, entry.data[CONF_ALEXA_MEDIA_ENTRY_ID]),
@@ -216,7 +216,7 @@ async def async_setup_entry(
         await _assert_admin(call)
         if call.data["confirm"] is not True:
             raise HomeAssistantError(
-                "Imposta confirm: true per autorizzare la cancellazione"
+                translation_domain=DOMAIN, translation_key="confirm_cleanup"
             )
         try:
             result = await entry.runtime_data.async_delete_stale_endpoints(
@@ -229,7 +229,9 @@ async def async_setup_entry(
     async def _remove_groups(call: ServiceCall):
         await _assert_admin(call)
         if call.data["confirm"] is not True:
-            raise HomeAssistantError("Imposta confirm: true")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="confirm_action"
+            )
         try:
             return await runtime.async_apply(hass, teardown=True)
         except (AlexaApiError, ValueError) as err:
@@ -238,7 +240,9 @@ async def async_setup_entry(
     async def _forget_missing_groups(call: ServiceCall):
         await _assert_admin(call)
         if call.data["confirm"] is not True:
-            raise HomeAssistantError("Imposta confirm: true")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="confirm_action"
+            )
         try:
             return await runtime.async_forget_missing_groups(call.data["group_keys"])
         except (AlexaApiError, ValueError) as err:
@@ -354,5 +358,5 @@ def _current_media_login(hass, entry_id):
 
     resolved = get_alexa_media_login(hass, entry_id)
     if resolved is None:
-        raise AlexaAuthError("Alexa Media Player richiede autenticazione")
+        raise AlexaAuthError("Alexa Media Player requires authentication")
     return resolved[1]
