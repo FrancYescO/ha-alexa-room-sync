@@ -6,6 +6,10 @@
     "cloud",
     "logbook"
   ],
+  "categories": [
+    "other_ecosystems",
+    "ai_voice.voice_assistants"
+  ],
   "codeowners": [
     "@FrancYescO"
   ],
